@@ -1,3 +1,37 @@
+<div align="center">
+
+# Lume 3D
+
+### Local AI Image-to-3D Studio
+
+An open-source, self-hosted alternative for Meshy-style image-to-3D workflows. Generate meshes on your NVIDIA GPU, inspect them in an interactive 3D studio and export for Blender and 3D printing.
+
+[Features](#features) · [Getting started](#getting-started) · [Português](#lume-3d--estúdio-local) · [Limitations](#limitations)
+
+![Lume 3D studio showing an interactive generated mesh and Bambu A1 estimates](docs/images/lume-studio.png)
+
+</div>
+
+## Features
+
+- **Image to 3D** with TripoSG and automatic background removal using U²-Net.
+- **Interactive studio** with orbit, zoom, wireframe, history and a local job queue.
+- **Mesh inspection** for watertightness, intersections, dimensions and sampled wall thickness.
+- **Exports** to GLB, STL, 3MF and editable Blender files.
+- **Bambu Lab A1 estimates** for PLA mass and print time, with optional automatic tree-support comparison.
+- **Local processing** with no paid API required. Model weights must be downloaded during setup.
+
+## Getting started
+
+Windows, an NVIDIA CUDA GPU, Python 3.12 and Python 3.10 are required for the tested setup. Blender 4.5 and Bambu Studio enable editable exports and slicing estimates. The tested GPU is an RTX 3060 12 GB.
+
+Clone the repository, follow the dependency and model setup notes below, then run **Abrir Lume 3D.cmd**. Open http://127.0.0.1:8764/ if the browser does not open automatically.
+
+## Limitations
+
+The current engine generates a single-color mesh from one image. Hidden geometry is estimated. Automatic multipart segmentation, texture generation, multi-view fusion and AMS filament mapping are not implemented. Slicer estimates require review before printing. The project is independent and has no affiliation with Meshy.
+
+## Lume 3D — Estúdio local
 # Lume 3D
 
 Estúdio local instalado em `E:\Codex\Projetos\Lume3D` para esta estação Windows com RTX 3060 de 12 GB e 32 GB de RAM. Use **Abrir Lume 3D.cmd** para iniciar ou reabrir o estúdio em [127.0.0.1:8764](http://127.0.0.1:8764/). Mantenha o servidor ativo enquanto houver tarefas. Se ele já estiver aberto, o atalho reutiliza a instância. Encerre o servidor iniciado pelo atalho com Ctrl+C no console.
@@ -66,3 +100,4 @@ Os testes locais usam pastas temporárias e precisam das instalações de Blende
 ## Instalação a partir do GitHub
 
 O repositório contém código e uma amostra de demonstração. Os pesos, ambientes Python e histórico são locais e ficam fora do Git. Para reproduzir a instalação, crie os ambientes Python 3.12 e 3.10, instale as dependências dos inventários correspondentes e obtenha os pesos de [VAST-AI/TripoSG](https://huggingface.co/VAST-AI/TripoSG) em engines/TripoSG/pretrained_weights/TripoSG. Baixe o [U²-Net](https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2net.onnx) em models/u2net.onnx. Consulte os requisitos de CUDA e as licenças dos fornecedores. O aplicativo utiliza Blender 4.5 e Bambu Studio instalados localmente.
+
