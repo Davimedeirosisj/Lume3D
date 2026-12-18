@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Lume 3D · Estúdio local</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23b7f965' d='M16 0 30 8 16 16 2 8ZM2 11 14 18V32L2 25ZM30 11V25L18 32V18Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css">
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js","three/addons/":"/addons/"}}</script>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M18 0 34 9 18 18 2 9Z"/><path fill="currentColor" opacity=".8" d="M2 12 16.5 20.2V36L2 27.8Z"/><path fill="currentColor" opacity=".55" d="M34 12V27.8L19.5 36V20.2Z"/></svg>Lume <span>3D</span></div>
+  <span class="studio">Estúdio local</span>
+  <div class="right"><span class="online" id="connection" role="status">Conectando</span>
+  <button id="history" class="button" title="Abrir fila e histórico" aria-label="Fila e histórico"><i data-i="history"></i><span>Histórico</span><b id="counter" hidden></b></button>
+  <button id="help" class="icon" title="Como usar" aria-label="Como usar"><i data-i="help"></i></button></div>
+</header>
+<main>
+  <form id="form">
+    <h1>Novo modelo</h1>
+    <div class="row"><label for="source">Arquivo de entrada</label><button class="link" type="button" id="sample">Usar exemplo</button></div>
+    <div id="drop">
+      <input type="file" id="source" accept=".png,.jpg,.jpeg,.webp,.stl,.glb">
+      <label for="source" id="empty">
+        <i data-i="upload"></i><strong>Solte o arquivo ou <em>clique aqui</em></strong>
+        <span>PNG, JPG, WEBP, STL ou GLB</span>
+      </label>
+      <div id="selected" hidden>
+        <img id="thumbnail" alt="Prévia da imagem" hidden>
+        <i data-i="box" id="meshIcon" hidden></i><div><strong id="filename"></strong><span id="filesize"></span></div>
+        <button class="icon" id="clear" type="button" title="Remover arquivo" aria-label="Remover arquivo"><i data-i="close"></i></button>
+      </div>
+    </div>
+    <div id="imgOptions">
+      <fieldset><legend>Qualidade</legend>
+        <div class="seg">
+          <label><input type="radio" name="quality" value="draft">Rascunho</label>
+          <label><input type="radio" name="quality" value="standard" checked>Padrão</label>
+          <label><input type="radio" name="quality" value="high">Alta</label>
+        </div>
+      </fieldset>
+    </div>
+    <p class="hint" id="meshHint" hidden>A malha será ajustada à altura escolhida e analisada sem geração por IA.</p>
+    <div class="pair">
+      <label>Altura final<span class="field"><input name="height" type="number" min="5" max="256" value="120" step="0.1" required>mm</span></label>
+      <label id="seedLabel">Semente<span class="field"><input name="seed" type="number" min="0" max="2147483647" step="1" value="42" required><button type="button" class="icon" title="Sortear semente" aria-label="Sortear semente" id="random"><i data-i="dice"></i></button></span></label>
+    </div>
+    <fieldset class="colors"><legend>Cor da peça</legend><output id="hex" for="tint"></output>
+      <div id="swatches"></div>
+    </fieldset>
+    <label class="estimate"><input name="estimate" type="checkbox" value="true"><span>Estimar na Bambu A1<small>PLA · 0,20 mm · análise de apoios</small></span></label>
+    <div id="formFooter">
+      <p id="error" role="alert" hidden></p>
+      <button class="primary" type="submit" id="generate"><i data-i="spark"></i><span>Gerar modelo 3D</span></button>
+      <small><i data-i="shield"></i> Processamento neste computador</small>
+    </div>
+  </form>
+  <section class="workspace" aria-label="Área de visualização">
+    <div id="stage">
+      <div id="canvas"></div>
+      <div class="overlay">
+        <div class="modelTitle"><i data-i="box"></i><h2 id="title">Exemplo 3D</h2></div>
+        <div class="toolbar">
+          <div class="seg" aria-label="Visualização">
+            <button id="solid" aria-label="Sólido" title="Sólido" aria-pressed="true"><i data-i="solid"></i><span>Sólido</span></button>
+            <button id="wire" aria-label="Malha" title="Malha" aria-pressed="false"><i data-i="wire"></i><span>Malha</span></button>
+          </div>
+          <button class="icon" id="expand" title="Tela cheia" aria-label="Alternar tela cheia"><i data-i="expand"></i></button>
+        </div>
+      </div>
+      <div id="notice" role="status">Carregando modelo…</div>
+      <div class="tools">
+        <button id="fit" class="icon" title="Enquadrar modelo" aria-label="Enquadrar modelo"><i data-i="fit"></i></button>
+        <button id="grid" class="icon" title="Alternar grade" aria-label="Grade" aria-pressed="true"><i data-i="grid"></i></button>
+        <button id="spin" class="icon" title="Girar modelo" aria-label="Rotação automática" aria-pressed="false"><i data-i="spin"></i></button>
+      </div>
+      <div class="bottom">
+        <div class="seg" id="views" aria-label="Ângulo de visão">
+          <button data-view="persp" aria-pressed="true">3D</button>
+          <button data-view="front">Frente</button>
+          <button data-view="side">Lado</button>
+          <button data-view="back">Costas</button>
+          <button data-view="top">Topo</button>
+        </div>
+      </div>
+    </div>
+    <div class="info">
+      <div class="metrics" id="metrics">
+        <div><small>Dimensões (X × Y × Z)</small><strong id="dimensions">—</strong></div>
+        <div><small>Faces</small><strong id="faces">—</strong></div>
+        <div><small>Malha</small><strong id="closed">—</strong></div>
+      </div>
+      <button id="download" class="button" disabled><i data-i="download"></i> Exportar <i data-i="down"></i></button>
+    </div>
+    <div id="sliceResult" hidden></div>
+    <div id="warnings" hidden></div>
+    <div id="activity" role="status" hidden><div><strong id="jobName"></strong><span id="progress"></span></div><button id="cancel" class="button">Cancelar</button></div>
+  </section>
+</main>
+<dialog id="historyDialog"><div class="dialogHead"><h2>Fila e histórico</h2><button class="icon close" aria-label="Fechar"><i data-i="close"></i></button></div><div id="jobs"></div></dialog>
+<dialog id="exportDialog"><div class="dialogHead"><h2>Exportar modelo</h2><button class="icon close" aria-label="Fechar"><i data-i="close"></i></button></div><p id="extra" hidden></p><div id="exports"></div><p>Confira escala, orientação e material no fatiador antes de imprimir.</p></dialog>
+<dialog id="helpDialog"><div class="dialogHead"><h2>Como usar o Lume 3D</h2><button class="icon close" aria-label="Fechar"><i data-i="close"></i></button></div>
+<h3>1. Escolha a entrada</h3><p>Envie uma imagem de um único objeto, com boa luz e fundo simples ou transparente. A IA estima as partes ocultas. Aceitamos imagens de até 24 MiB. Para trabalhar com geometria pronta, importe um STL ou GLB de até 100 MiB.</p>
+<h3>2. Defina a peça</h3><p>Escolha a altura final em milímetros. Para imagens, comece com o modo Padrão. Mude a semente para explorar outra forma. A cor é uma referência visual para o material.</p>
+<h3>3. Inspecione e exporte</h3><p>Arraste para girar, use a roda para aproximar e o botão direito para deslocar. No celular, use dois dedos para ampliar ou deslocar a cena. No histórico, abra gerações anteriores ou cancele tarefas em andamento.</p>
+<p>Malha fechada é apenas um dos testes. Verifique espessuras, apoios e encaixes antes da impressão.</p></dialog>
+</body></html>
+
